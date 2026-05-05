@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SEEN — A Film Festival</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --black: #0a0a0a;
+      --white: #f5f2ee;
+      --red: #8b1a1a;
+      --red-light: #c0392b;
+      --grey-dark: #1a1a1a;
+      --grey-mid: #2d2d2d;
+      --grey-light: #888;
+      --cream: #f0ebe3;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--black);
+      color: var(--white);
+      font-family: 'EB Garamond', Georgia, serif;
+      font-size: 18px;
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    /* ── NOISE OVERLAY ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 1000;
+      opacity: 0.4;
+    }
+
+    /* ── STUDENT NOTICE ── */
+    .student-notice {
+      background: var(--grey-mid);
+      text-align: center;
+      padding: 8px 20px;
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      color: var(--grey-light);
+      text-transform: uppercase;
+      border-bottom: 1px solid #333;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 29px;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 48px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      background: rgba(10,10,10,0.92);
+      backdrop-filter: blur(12px);
+    }
+
+    .nav-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 0.3em;
+      color: var(--white);
+      text-decoration: none;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 36px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--grey-light);
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+
+    .nav-links a:hover {
+      color: var(--white);
+    }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 0 48px 80px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background: 
+        radial-gradient(ellipse at 70% 30%, rgba(139,26,26,0.15) 0%, transparent 60%),
+        radial-gradient(ellipse at 20% 80%, rgba(139,26,26,0.08) 0%, transparent 50%),
+        linear-gradient(180deg, #0a0a0a 0%, #111 100%);
+    }
+
+    .hero-lines {
+      position: absolute;
+      inset: 0;
+      background-image: 
+        repeating-linear-gradient(
+          0deg,
+          transparent,
+          transparent 79px,
+          rgba(255,255,255,0.03) 79px,
+          rgba(255,255,255,0.03) 80px
+        );
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 900px;
+    }
+
+    .hero-eyebrow {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--red-light);
+      margin-bottom: 24px;
+    }
+
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(80px, 14vw, 160px);
+      font-weight: 900;
+      line-height: 0.9;
+      letter-spacing: -0.02em;
+      color: var(--white);
+      margin-bottom: 40px;
+    }
+
+    .hero-title span {
+      display: block;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(255,255,255,0.3);
+    }
+
+    .hero-subtitle {
+      font-family: 'EB Garamond', serif;
+      font-size: 20px;
+      font-style: italic;
+      color: rgba(245,242,238,0.6);
+      max-width: 520px;
+      margin-bottom: 48px;
+      line-height: 1.6;
+    }
+
+    .hero-question {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(18px, 2.5vw, 26px);
+      font-weight: 400;
+      font-style: italic;
+      color: var(--white);
+      border-left: 3px solid var(--red);
+      padding-left: 24px;
+      max-width: 600px;
+    }
+
+    .hero-scroll {
+      position: absolute;
+      bottom: 40px;
+      right: 48px;
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--grey-light);
+      writing-mode: vertical-rl;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .hero-scroll::before {
+      content: '';
+      display: block;
+      width: 1px;
+      height: 60px;
+      background: linear-gradient(to bottom, transparent, var(--grey-light));
+    }
+
+    /* ── INTRO SECTION ── */
+    .intro {
+      padding: 120px 48px;
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+
+    .intro-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--red-light);
+      margin-bottom: 16px;
+    }
+
+    .intro-heading {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(32px, 4vw, 48px);
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--white);
+      margin-bottom: 32px;
+    }
+
+    .intro-text {
+      color: rgba(245,242,238,0.75);
+      font-size: 17px;
+      line-height: 1.9;
+      margin-bottom: 20px;
+    }
+
+    .intro-right {
+      position: relative;
+    }
+
+    .intro-quote {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(22px, 3vw, 32px);
+      font-style: italic;
+      line-height: 1.4;
+      color: var(--white);
+      position: relative;
+      padding: 48px;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .intro-quote::before {
+      content: '"';
+      font-size: 120px;
+      color: var(--red);
+      position: absolute;
+      top: -20px;
+      left: 24px;
+      line-height: 1;
+      font-family: 'Playfair Display', serif;
+      opacity: 0.6;
+    }
+
+    .intro-quote-attr {
+      display: block;
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--grey-light);
+      margin-top: 24px;
+      font-style: normal;
+    }
+
+    /* ── DIVIDER ── */
+    .divider {
+      width: 100%;
+      height: 1px;
+      background: linear-gradient(to right, transparent, rgba(255,255,255,0.15), transparent);
+      margin: 0 auto;
+    }
+
+    /* ── TRAILER SECTION ── */
+    .trailer-section {
+      padding: 120px 48px;
+      max-width: 1000px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .section-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--red-light);
+      margin-bottom: 16px;
+    }
+
+    .section-heading {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(28px, 4vw, 44px);
+      font-weight: 700;
+      color: var(--white);
+      margin-bottom: 48px;
+    }
+
+    .trailer-placeholder {
+      width: 100%;
+      aspect-ratio: 16/9;
+      background: var(--grey-dark);
+      border: 1px solid rgba(255,255,255,0.1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .trailer-placeholder::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at center, rgba(139,26,26,0.15) 0%, transparent 70%);
+    }
+
+    .play-btn {
+      width: 72px;
+      height: 72px;
+      border: 2px solid rgba(255,255,255,0.4);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 1;
+      transition: all 0.3s;
+      cursor: pointer;
+    }
+
+    .play-btn:hover {
+      border-color: var(--red-light);
+      background: rgba(139,26,26,0.2);
+    }
+
+    .play-btn::after {
+      content: '';
+      width: 0;
+      height: 0;
+      border-top: 12px solid transparent;
+      border-bottom: 12px solid transparent;
+      border-left: 20px solid var(--white);
+      margin-left: 4px;
+    }
+
+    .trailer-note {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      color: var(--grey-light);
+      text-transform: uppercase;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── FILMS SECTION ── */
+    .films-section {
+      padding: 120px 48px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .films-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 80px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      padding-bottom: 32px;
+    }
+
+    .films-header-left .section-label {
+      margin-bottom: 8px;
+    }
+
+    .films-count {
+      font-family: 'Playfair Display', serif;
+      font-size: 80px;
+      font-weight: 900;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(255,255,255,0.15);
+      line-height: 1;
+    }
+
+    .film-card {
+      display: grid;
+      grid-template-columns: 80px 1fr;
+      gap: 48px;
+      padding: 56px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      transition: all 0.4s;
+      position: relative;
+    }
+
+    .film-card::before {
+      content: '';
+      position: absolute;
+      left: -48px;
+      right: -48px;
+      top: 0;
+      bottom: 0;
+      background: rgba(139,26,26,0.04);
+      opacity: 0;
+      transition: opacity 0.4s;
+    }
+
+    .film-card:hover::before {
+      opacity: 1;
+    }
+
+    .film-number {
+      font-family: 'Playfair Display', serif;
+      font-size: 64px;
+      font-weight: 900;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(255,255,255,0.1);
+      line-height: 1;
+      padding-top: 8px;
+    }
+
+    .film-card:hover .film-number {
+      -webkit-text-stroke-color: var(--red);
+    }
+
+    .film-content {
+      position: relative;
+    }
+
+    .film-meta {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 12px;
+    }
+
+    .film-year {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      color: var(--red-light);
+    }
+
+    .film-dot {
+      width: 4px;
+      height: 4px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 50%;
+    }
+
+    .film-director {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      color: var(--grey-light);
+      text-transform: uppercase;
+    }
+
+    .film-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(24px, 3.5vw, 40px);
+      font-weight: 700;
+      color: var(--white);
+      margin-bottom: 8px;
+      line-height: 1.1;
+    }
+
+    .film-title-zh {
+      font-family: 'EB Garamond', serif;
+      font-size: 16px;
+      font-style: italic;
+      color: var(--grey-light);
+      margin-bottom: 20px;
+    }
+
+    .film-tagline {
+      font-family: 'Playfair Display', serif;
+      font-size: 18px;
+      font-style: italic;
+      color: rgba(245,242,238,0.5);
+      margin-bottom: 20px;
+      padding-left: 16px;
+      border-left: 2px solid var(--red);
+    }
+
+    .film-synopsis {
+      font-size: 16px;
+      color: rgba(245,242,238,0.65);
+      line-height: 1.8;
+      max-width: 700px;
+    }
+
+    .film-role {
+      display: inline-block;
+      margin-top: 20px;
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--red-light);
+      border: 1px solid rgba(139,26,26,0.4);
+      padding: 6px 14px;
+    }
+
+    /* ── CLOSING SECTION ── */
+    .closing {
+      padding: 160px 48px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .closing-bg {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at center, rgba(139,26,26,0.12) 0%, transparent 65%);
+    }
+
+    .closing-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(36px, 6vw, 72px);
+      font-weight: 900;
+      font-style: italic;
+      color: var(--white);
+      max-width: 800px;
+      margin: 0 auto 40px;
+      line-height: 1.2;
+      position: relative;
+      z-index: 1;
+    }
+
+    .closing-sub {
+      font-family: 'Space Mono', monospace;
+      font-size: 12px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--grey-light);
+      position: relative;
+      z-index: 1;
+    }
+
+    .closing-seen {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(100px, 20vw, 220px);
+      font-weight: 900;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(255,255,255,0.06);
+      position: absolute;
+      bottom: -40px;
+      left: 50%;
+      transform: translateX(-50%);
+      white-space: nowrap;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid rgba(255,255,255,0.08);
+      padding: 40px 48px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .footer-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 0.3em;
+      color: rgba(255,255,255,0.3);
+    }
+
+    .footer-note {
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.2);
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .fade-up {
+      opacity: 0;
+      animation: fadeUp 0.9s ease forwards;
+    }
+
+    .hero-eyebrow { animation-delay: 0.2s; }
+    .hero-title { animation-delay: 0.4s; }
+    .hero-subtitle { animation-delay: 0.6s; }
+    .hero-question { animation-delay: 0.8s; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      nav { padding: 16px 24px; }
+      .nav-links { display: none; }
+      .hero { padding: 0 24px 60px; }
+      .intro { grid-template-columns: 1fr; gap: 48px; padding: 80px 24px; }
+      .trailer-section { padding: 80px 24px; }
+      .films-section { padding: 80px 24px; }
+      .film-card { grid-template-columns: 48px 1fr; gap: 24px; }
+      .film-number { font-size: 40px; }
+      .closing { padding: 100px 24px; }
+      footer { padding: 32px 24px; flex-direction: column; gap: 16px; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Student Notice -->
+  <div class="student-notice">This is a student project</div>
+
+  <!-- Nav -->
+  <nav>
+    <a href="#" class="nav-logo">SEEN</a>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#trailer">Trailer</a></li>
+      <li><a href="#films">Films</a></li>
+    </ul>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-lines"></div>
+    <div class="hero-content">
+      <p class="hero-eyebrow fade-up">A Film Festival on Visibility, Identity &amp; Anxiety</p>
+      <h1 class="hero-title fade-up">
+        SEEN
+        <span>2025</span>
+      </h1>
+      <p class="hero-subtitle fade-up">
+        Five films. One question. What happens to the self when being seen becomes a condition of existence?
+      </p>
+      <p class="hero-question fade-up">
+        Who are you performing for?
+      </p>
+    </div>
+    <div class="hero-scroll">Scroll</div>
+  </section>
+
+  <!-- Intro -->
+  <section class="intro" id="about">
+    <div class="intro-left">
+      <p class="intro-label">About the Festival</p>
+      <h2 class="intro-heading">The Gaze That Shapes Us</h2>
+      <p class="intro-text">
+        We live in an era where self-presentation has become a daily practice. The pressure to be seen — on social media, in professional life, in every curated image we share — has quietly reshaped how we understand ourselves.
+      </p>
+      <p class="intro-text">
+        SEEN brings together five films from Hollywood and Chinese cinema to explore a single question: in a world where visibility determines value, what are we sacrificing to be seen?
+      </p>
+      <p class="intro-text">
+        This programme does not offer answers. It offers a mirror.
+      </p>
+    </div>
+    <div class="intro-right">
+      <blockquote class="intro-quote">
+        The self is not something one finds, it is something one creates — under the gaze of others.
+        <span class="intro-quote-attr">— After Goffman, 1959</span>
+      </blockquote>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- Trailer -->
+  <section class="trailer-section" id="trailer">
+    <p class="section-label">Official Trailer</p>
+    <h2 class="section-heading">Watch the Programme</h2>
+    <!-- Replace the div below with your actual video embed, e.g.:
+         <iframe width="100%" style="aspect-ratio:16/9;border:none;" 
+           src="YOUR_VIDEO_URL" allowfullscreen></iframe> -->
+    <div class="trailer-placeholder">
+      <div class="play-btn"></div>
+      <p class="trailer-note">Trailer — Embed your video here</p>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- Films -->
+  <section class="films-section" id="films">
+    <div class="films-header">
+      <div class="films-header-left">
+        <p class="section-label">The Programme</p>
+        <h2 class="section-heading">Five Films</h2>
+      </div>
+      <div class="films-count">05</div>
+    </div>
+
+    <!-- Film 1 -->
+    <article class="film-card">
+      <div class="film-number">01</div>
+      <div class="film-content">
+        <div class="film-meta">
+          <span class="film-year">2013</span>
+          <span class="film-dot"></span>
+          <span class="film-director">Baz Luhrmann</span>
+        </div>
+        <h3 class="film-title">The Great Gatsby</h3>
+        <p class="film-title-zh">了不起的盖茨比</p>
+        <p class="film-tagline">When a man spends his whole life becoming who others want him to be.</p>
+        <p class="film-synopsis">
+          Jay Gatsby's world — his mansion, his parties, his shirts — is not built for pleasure. It is built to be seen. This adaptation of F. Scott Fitzgerald's classic reveals how identity, when constructed entirely for the social gaze, carries within it the seeds of its own destruction. The green light beckons. The dream collapses.
+        </p>
+        <span class="film-role">The Construction</span>
+      </div>
+    </article>
+
+    <!-- Film 2 -->
+    <article class="film-card">
+      <div class="film-number">02</div>
+      <div class="film-content">
+        <div class="film-meta">
+          <span class="film-year">1993</span>
+          <span class="film-dot"></span>
+          <span class="film-director">Chen Kaige / 陈凯歌</span>
+        </div>
+        <h3 class="film-title">Farewell My Concubine</h3>
+        <p class="film-title-zh">霸王别姬</p>
+        <p class="film-tagline">When the stage and life become indistinguishable, what remains of the performer?</p>
+        <p class="film-synopsis">
+          Cheng Dieyi has built his entire identity on the gaze of the stage — on being seen as Concubine Yu. Across decades of Chinese history, from war to revolution to the Cultural Revolution, this film asks what happens when the political gaze turns against you and the performance that sustained you becomes the evidence of your guilt.
+        </p>
+        <span class="film-role">The Chinese Gaze</span>
+      </div>
+    </article>
+
+    <!-- Film 3 -->
+    <article class="film-card">
+      <div class="film-number">03</div>
+      <div class="film-content">
+        <div class="film-meta">
+          <span class="film-year">2010</span>
+          <span class="film-dot"></span>
+          <span class="film-director">David Fincher</span>
+        </div>
+        <h3 class="film-title">The Social Network</h3>
+        <p class="film-title-zh">社交网络</p>
+        <p class="film-tagline">He built a machine to make everyone visible. Nobody truly saw him.</p>
+        <p class="film-synopsis">
+          Mark Zuckerberg's Facebook is not just a platform — it is an infrastructure of visibility. This film examines what it means to build a world where identity is quantifiable, where your worth is measured in followers and likes. The courtroom scenes frame the entire narrative: Zuckerberg, always being watched, always being judged.
+        </p>
+        <span class="film-role">The Digital Turn</span>
+      </div>
+    </article>
+
+    <!-- Film 4 -->
+    <article class="film-card">
+      <div class="film-number">04</div>
+      <div class="film-content">
+        <div class="film-meta">
+          <span class="film-year">2024</span>
+          <span class="film-dot"></span>
+          <span class="film-director">Coralie Fargeat</span>
+        </div>
+        <h3 class="film-title">The Substance</h3>
+        <p class="film-title-zh">某种物质</p>
+        <p class="film-tagline">If you could produce a better version of yourself — do you still exist?</p>
+        <p class="film-synopsis">
+          A woman who can no longer satisfy the media industry's gaze turns to a substance that creates a younger, more perfect version of herself. The film literalises what consumer culture demands daily: that the body be a commodity, endlessly improvable, endlessly replaceable. This is the festival's most visceral and radical statement.
+        </p>
+        <span class="film-role">The Body as Commodity</span>
+      </div>
+    </article>
+
+    <!-- Film 5 -->
+    <article class="film-card">
+      <div class="film-number">05</div>
+      <div class="film-content">
+        <div class="film-meta">
+          <span class="film-year">2000</span>
+          <span class="film-dot"></span>
+          <span class="film-director">Mary Harron</span>
+        </div>
+        <h3 class="film-title">American Psycho</h3>
+        <p class="film-title-zh">美国精神病人</p>
+        <p class="film-tagline">The perfect suit. The perfect business card. The perfect emptiness.</p>
+        <p class="film-synopsis">
+          Patrick Bateman is a man made entirely of surfaces — business cards, restaurant reservations, designer labels. When identity is nothing but the performance of consumer symbols, what lies beneath? The film's open ending offers no resolution. SEEN doesn't either. We leave the question with you.
+        </p>
+        <span class="film-role">The Collapse</span>
+      </div>
+    </article>
+
+  </section>
+
+  <!-- Closing -->
+  <section class="closing">
+    <div class="closing-bg"></div>
+    <h2 class="closing-title">
+      SEEN does not provide answers.<br>It provides a mirror.
+    </h2>
+    <p class="closing-sub">If no one were watching — would you still be who you are?</p>
+    <div class="closing-seen">SEEN</div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-logo">SEEN</div>
+    <div class="footer-note">This is a student project &nbsp;·&nbsp; A Film Festival on Visibility, Identity &amp; Anxiety</div>
+  </footer>
+
+</body>
+</html>
